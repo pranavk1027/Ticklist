@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+/* Design tokens (see DESIGN.md) as Tailwind colors: bg-surface, text-muted… Dark mode swaps only these values. */
+@theme {
+  --color-background: #f8f8fa;
+  --color-surface: #ffffff;
+  --color-subtle: #f1f1f4;
+  --color-border: #e5e5ea;
+  --color-border-strong: #d1d1d8;
+  --color-foreground: #18181b;
+  --color-muted: #686873;
+  --color-accent: #4f46e5;
+  --color-accent-fg: #ffffff;
+  --color-accent-soft: #eef0fe;
+  --color-success: #177a46;
+  --color-success-fg: #ffffff;
+  --color-success-soft: #e9f6ee;
+  --color-danger: #c92a2a;
+  --color-danger-fg: #ffffff;
+  --color-danger-soft: #fdeeee;
+  --color-warning: #a85206;
+  --color-warning-fg: #ffffff;
+  --color-warning-soft: #fdf3e3;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-pop: pop 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  --animate-slide-in: slide-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-month-next: month-next 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-month-prev: month-prev 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes month-next {
+    from { opacity: 0; translate: 12px 0; }
+  }
+  @keyframes month-prev {
+    from { opacity: 0; translate: -12px 0; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.96); }
+  }
+  @keyframes slide-in {
+    from { transform: translateX(-100%); }
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-background: #0b0b0e;
+    --color-surface: #141418;
+    --color-subtle: #1d1d23;
+    --color-border: #27272e;
+    --color-border-strong: #36363f;
+    --color-foreground: #ededf0;
+    --color-muted: #9a9aa6;
+    --color-accent: #8f8ff8;
+    --color-accent-fg: #0e0c2b;
+    --color-accent-soft: #22213f;
+    --color-success: #4cc285;
+    --color-success-fg: #04210f;
+    --color-success-soft: #12291d;
+    --color-danger: #f27a7a;
+    --color-danger-fg: #2b0808;
+    --color-danger-soft: #351719;
+    --color-warning: #eeb04a;
+    --color-warning-fg: #2a1a02;
+    --color-warning-soft: #33270f;
+  }
+}
+
+@layer base {
+  *, ::before, ::after { border-color: var(--color-border); }
+  html { -webkit-tap-highlight-color: transparent; }
+  html:has(dialog[open]) { overflow: hidden; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  ::selection { background: var(--color-accent-soft); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* calendar paper ------------------------------------------------------------------------------------------------------
+   The wall-calendar sheet in components/calendar.tsx: paper and ink tokens, the ink-draw keyframes, the paper stack and
+   the page-flip view transition. Kept in one block so it merges on its own. */
+@theme {
+  --color-paper: #fdfcf8;
+  --color-paper-rule: #e4e0d6;
+  --color-ink-sunday: #b0362c;
+  --animate-ink: ink 0.4s cubic-bezier(0.6, 0.1, 0.3, 1) both;
+
+  @keyframes ink {
+    from { stroke-dashoffset: 1.02; }
+  }
+}
+
+/* Paper grain: one cached 180px noise tile (never a per-cell filter). The alpha offset keeps the speckle but stops it
+   greying the sheet. Dark card stock gets white specks. */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 -.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --paper-shadow: 0 18px 28px -18px rgb(0 0 0 / 0.3);
+  --sheet-shadow: 0 0 0 1px var(--color-paper-rule);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #1e1d1f;
+    --color-paper-rule: #33323a;
+    --color-ink-sunday: #ef8a7a;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 -.015'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --paper-shadow: 0 18px 28px -18px rgb(0 0 0 / 0.7);
+    --sheet-shadow: 0 0 0 1px var(--color-paper-rule), inset 0 1px 0 rgb(255 255 255 / 0.04);
+  }
+}
+
+@layer components {
+  /* The pad: two page edges peek out below the top sheet, plus a soft contact shadow (DESIGN.md's one shadow exception). */
+  .cal-paper {
+    border-radius: 3px 3px 6px 6px;
+    background: var(--color-paper);
+    box-shadow:
+      0 3px 0 -1px var(--color-paper), 0 3px 0 0 var(--color-paper-rule),
+      0 6px 0 -2px var(--color-paper), 0 6px 0 -1px var(--color-paper-rule),
+      var(--paper-shadow);
+  }
+  /* The top sheet, the part that flips. A faint shade under the binding, then grain on paper. */
+  .cal-sheet {
+    view-transition-name: cal-page;
+    border-radius: inherit;
+    background: linear-gradient(rgb(0 0 0 / 0.05), transparent 16px), var(--grain), var(--color-paper);
+    box-shadow: var(--sheet-shadow);
+  }
+}
+
+/* Highlighter swipe behind a done day's ✓: translucent, a touch heavier at the edges where the ink pools, with
+   chisel-cut free ends. A streak run joins box to box (data-join) into one stroke, ruled lines showing through. */
+:root {
+  --swipe: color-mix(in oklab, var(--color-success) 20%, transparent);
+  --swipe-edge: color-mix(in oklab, var(--color-success) 32%, transparent);
+  --swipe-blend: multiply;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --swipe: color-mix(in oklab, var(--color-success) 22%, transparent);
+    --swipe-edge: color-mix(in oklab, var(--color-success) 34%, transparent);
+    --swipe-blend: normal;
+  }
+}
+@layer components {
+  .cal-swipe::before {
+    content: "";
+    position: absolute;
+    inset: 6% 11% 10%; /* over the date numeral too, like a real highlighter swipe */
+    background: linear-gradient(var(--swipe-edge), var(--swipe) 28% 72%, var(--swipe-edge));
+    mix-blend-mode: var(--swipe-blend);
+    clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  }
+  .cal-swipe[data-join~="prev"]::before { left: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+  .cal-swipe[data-join~="next"]::before { right: -1px; clip-path: polygon(5px 0, 100% 0, 100% 100%, 0 100%); }
+  .cal-swipe[data-join="prev next"]::before { clip-path: none; }
+}
+
+/* Page flip (calendar.tsx sets html[data-flip] and skips this under reduced motion): the old sheet lifts up over the
+   binding to reveal the next month, or the previous month's sheet comes back down. Everything else just swaps. */
+html[data-flip]::view-transition-old(root),
+html[data-flip]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-flip]::view-transition-group(cal-page),
+html[data-flip]::view-transition-group(cal-rings) { animation: none; }
+html[data-flip]::view-transition-image-pair(cal-page) { perspective: 1200px; }
+html[data-flip]::view-transition-old(cal-page),
+html[data-flip]::view-transition-new(cal-page) { mix-blend-mode: normal; transform-origin: top; }
+html[data-flip="next"]::view-transition-old(cal-page) { z-index: 1; animation: page-up 0.5s cubic-bezier(0.45, 0, 0.25, 1) both; }
+html[data-flip="next"]::view-transition-new(cal-page),
+html[data-flip="prev"]::view-transition-old(cal-page) { animation: none; }
+html[data-flip="prev"]::view-transition-new(cal-page) { animation: page-up 0.5s cubic-bezier(0.45, 0, 0.25, 1) reverse both; }
+
+@keyframes page-up {
+  70% { opacity: 1; }
+  to { transform: rotateX(100deg); opacity: 0; }
+}
+/* end calendar paper ------------------------------------------------------------------------------------------------- */
